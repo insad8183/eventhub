@@ -1,0 +1,43 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: booking-service
+
+  # Base PostgreSQL propre à ce service (voir infra/docker-compose.yml)
+  datasource:
+    url: jdbc:postgresql://localhost:5435/bookings_db
+    username: eventhub
+    password: ${DB_PASSWORD:eventhub}
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway crée les tables, Hibernate vérifie seulement qu'elles correspondent aux entités
+      ddl-auto: validate
+
+  # Scripts SQL dans src/main/resources/db/migration (V1__init.sql, V2__..., etc.)
+  flyway:
+    enabled: true
+
+  # Kafka lancé par infra/docker-compose.yml
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: booking-service
+      auto-offset-reset: earliest
+    # TODO (étape 4) : configure les serializers/deserializers JSON des producteurs et consommateurs
+
+  # Vérification des JWT : Spring télécharge les clés publiques du realm (JWKS) via l'issuer
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/eventhub
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

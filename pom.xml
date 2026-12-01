@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- 1. On hérite de Spring Boot : versions des dépendances + configuration des plugins -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.2.0</version>
+        <relativePath/>
+    </parent>
+
+    <!-- 2. L'identité du projet : groupId et version sont hérités par tous les modules -->
+    <groupId>com.eventhub</groupId>
+    <artifactId>eventhub-parent</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <!-- "pom" = ce projet ne produit pas de jar, il ne fait que regrouper les modules -->
+    <packaging>pom</packaging>
+    <name>eventhub</name>
+    <description>Plateforme de réservation d'événements en microservices</description>
+
+    <!-- 3. Les modules : mvn construit chacun d'eux, dans l'ordre de leurs dépendances -->
+    <modules>
+        <module>common-events</module>
+        <module>gateway</module>
+        <module>user-service</module>
+        <module>event-service</module>
+        <module>booking-service</module>
+    </modules>
+
+    <!-- 4. Les versions définies une seule fois pour tout le projet -->
+    <properties>
+        <java.version>21</java.version>
+        <spring-cloud.version>2026.0.0</spring-cloud.version>
+    </properties>
+
+    <!-- 5. dependencyManagement fixe les VERSIONS sans ajouter les dépendances aux modules.
+            Chaque module déclare ce dont il a besoin, sans écrire de numéro de version. -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Versions de Spring Cloud (Gateway) compatibles avec Spring Boot 4.2 -->
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!-- Notre module partagé : les services l'utiliseront sans préciser de version -->
+            <dependency>
+                <groupId>com.eventhub</groupId>
+                <artifactId>common-events</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- 6. Configuration des plugins partagée par tous les modules -->
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- Lombok génère du code à la compilation (getters, constructeurs...) :
+                     le compilateur doit le connaître comme "annotation processor" -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <configuration>
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${lombok.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

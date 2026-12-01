@@ -1,0 +1,32 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+
+  # La gateway vérifie le JWT avant même de transmettre la requête
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/eventhub
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # Une route = un id, une destination (uri) et une condition (predicate)
+            - id: user-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/api/users/**
+            # TODO (étape 3) : ajoute toi-même les routes de event-service (8082, /api/events/**)
+            #                  et de booking-service (8083, /api/bookings/**)
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
