@@ -10,7 +10,7 @@ Infra locale : `infra/docker-compose.yml` (Kafka KRaft, Keycloak sur 8180, une b
 
 ## Migrations de base de données : Liquibase uniquement
 - Tous les services utilisent **Liquibase** (`spring-boot-starter-liquibase`), **jamais Flyway**.
-- Changelogs en YAML : `src/main/resources/db/changelog/db.changelog-master.yaml` inclut les fichiers de `db/changelog/changes/`, numérotés `001-...yaml`, `002-...yaml`.
+- Changelogs en **XML** : `src/main/resources/db/changelog/db.changelog-master.xml` inclut (`<include>`) les fichiers de `db/changelog/changes/`, numérotés `001-...xml`, `002-...xml`.
 - Ne jamais modifier un changeset déjà exécuté : créer un nouveau fichier et l'ajouter à la fin du master.
 - Nommer explicitement les contraintes (`pk_<table>`, `uk_<table>_<colonne>`) : `GlobalExceptionHandler` s'appuie sur ces noms.
 - `spring.jpa.hibernate.ddl-auto: validate` : Liquibase crée le schéma, Hibernate vérifie seulement.

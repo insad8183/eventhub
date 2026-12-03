@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Fichier maître Liquibase (référencé par spring.liquibase.change-log dans application.yml).
+    Chaque évolution du schéma = un NOUVEAU fichier dans changes/ (001-..., 002-...),
+    ajouté à cette liste avec un <include>. Exemple :
+        <include file="changes/001-create-xxx-table.xml" relativeToChangelogFile="true"/>
+    Ne jamais modifier un changeset déjà exécuté : Liquibase stocke son checksum
+    dans la table DATABASECHANGELOG et refuse de démarrer s'il a changé.
+-->
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+</databaseChangeLog>

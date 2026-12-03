@@ -20,7 +20,7 @@ spring:
   # Fichier maître Liquibase : il inclut les changelogs de db/changelog/changes/ dans l'ordre
   liquibase:
     enabled: true
-    change-log: classpath:db/changelog/db.changelog-master.yaml
+    change-log: classpath:db/changelog/db.changelog-master.xml
 
   # Kafka lancé par infra/docker-compose.yml
   kafka:
