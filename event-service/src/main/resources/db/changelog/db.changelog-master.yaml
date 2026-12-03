@@ -1,0 +1,9 @@
+# Fichier maître Liquibase (référencé par spring.liquibase.change-log dans application.yml).
+# Chaque évolution du schéma = un NOUVEAU fichier dans changes/ (001-..., 002-...),
+# ajouté à la fin de cette liste avec un "- include". Exemple :
+#   - include:
+#       file: changes/001-create-xxx-table.yaml
+#       relativeToChangelogFile: true
+# Ne jamais modifier un changeset déjà exécuté : Liquibase stocke son checksum
+# dans la table DATABASECHANGELOG et refuse de démarrer s'il a changé.
+databaseChangeLog: []

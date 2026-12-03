@@ -33,6 +33,9 @@
     <properties>
         <java.version>21</java.version>
         <spring-cloud.version>2026.0.0</spring-cloud.version>
+        <!-- MapStruct n'est pas géré par Spring Boot : on fixe sa version ici -->
+        <mapstruct.version>1.6.3</mapstruct.version>
+        <lombok-mapstruct-binding.version>0.2.0</lombok-mapstruct-binding.version>
     </properties>
 
     <!-- 5. dependencyManagement fixe les VERSIONS sans ajouter les dépendances aux modules.
@@ -53,6 +56,12 @@
                 <artifactId>common-events</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <!-- MapStruct : génère à la compilation les conversions entité <-> DTO -->
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct</artifactId>
+                <version>${mapstruct.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -60,8 +69,10 @@
     <build>
         <pluginManagement>
             <plugins>
-                <!-- Lombok génère du code à la compilation (getters, constructeurs...) :
-                     le compilateur doit le connaître comme "annotation processor" -->
+                <!-- Lombok et MapStruct génèrent du code à la compilation :
+                     le compilateur doit les connaître comme "annotation processors".
+                     L'ordre compte : Lombok d'abord (getters/setters), puis le "binding"
+                     qui fait attendre MapStruct, puis MapStruct qui utilise ces getters/setters. -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>
@@ -71,6 +82,16 @@
                                 <groupId>org.projectlombok</groupId>
                                 <artifactId>lombok</artifactId>
                                 <version>${lombok.version}</version>
+                            </path>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok-mapstruct-binding</artifactId>
+                                <version>${lombok-mapstruct-binding.version}</version>
+                            </path>
+                            <path>
+                                <groupId>org.mapstruct</groupId>
+                                <artifactId>mapstruct-processor</artifactId>
+                                <version>${mapstruct.version}</version>
                             </path>
                         </annotationProcessorPaths>
                     </configuration>

@@ -1,0 +1,52 @@
+# Table des utilisateurs, correspondant à l'entité com.eventhub.user.domain.User
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-users-table
+      author: eventhub
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              # UUID aléatoire généré par Hibernate (pas de séquence)
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_users
+                    nullable: false
+              # "sub" du JWT Keycloak : lien avec le compte Keycloak
+              - column:
+                  name: keycloak_id
+                  type: VARCHAR(36)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_users_keycloak_id
+              - column:
+                  name: first_name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              # Une adresse email = un seul utilisateur
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uk_users_email
+              # Format normalisé +221XXXXXXXXX (13 caractères)
+              - column:
+                  name: phone
+                  type: VARCHAR(13)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
