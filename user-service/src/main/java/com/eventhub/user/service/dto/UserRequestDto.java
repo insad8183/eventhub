@@ -1,5 +1,6 @@
 package com.eventhub.user.service.dto;
 
+import com.eventhub.user.domain.UtilisateurRole;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -59,7 +60,15 @@ public record UserRequestDto(
 
         @NotBlank(message = "la confirmation du mot de passe est obligatoire")
         @Size(min = 8, message = "la confirmation du mot de passe doit contenir au moins 8 caractères")
-        String confirmPassword) {
+        String confirmPassword,
+
+        /*
+         * Type d'utilisateur choisi à l'inscription : "USER" ou "ORGANIZER" dans le JSON.
+         * Facultatif : absent -> USER (voir le constructeur compact).
+         * Une valeur inconnue (ex. "SUPER") est refusée en 400 dès la lecture du JSON.
+         * ADMIN est refusé par UserService : on ne peut pas se donner ce rôle soi-même.
+         */
+        UtilisateurRole utilisateurRole) {
 
     /**
      * Constructeur compact : Java l'exécute à chaque création du record, donc AVANT
@@ -71,6 +80,14 @@ public record UserRequestDto(
      */
     public UserRequestDto {
         email = (email == null) ? null : email.trim().toLowerCase(Locale.ROOT);
+        // Espaces autour des noms retirés ICI, pour que Keycloak et la base reçoivent exactement la même valeur
+        firstName = (firstName == null) ? null : firstName.trim();
+        lastName = (lastName == null) ? null : lastName.trim();
+        // Téléphone facultatif : un champ laissé vide ("" ou "  ") veut dire "pas de numéro".
+        // null n'est pas contrôlé par @Pattern, alors que "" serait refusé par la regex.
+        phone = (phone == null || phone.isBlank()) ? null : phone;
+        // Rôle non précisé : participant par défaut
+        utilisateurRole = (utilisateurRole == null) ? UtilisateurRole.USER : utilisateurRole;
     }
 
     /**
@@ -86,6 +103,7 @@ public record UserRequestDto(
                 ", phone='" + phone + '\'' +
                 ", password='****'" +
                 ", confirmPassword='****'" +
+                ", utilisateurRole=" + utilisateurRole +
                 '}';
     }
 }

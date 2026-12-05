@@ -1,6 +1,9 @@
 package com.eventhub.user.controller;
 
 import com.eventhub.user.domain.InvalidUserDataException;
+import com.eventhub.user.service.EmailDejaUtiliseException;
+import com.eventhub.user.service.ErreurAdminApiKeycloakException;
+import com.eventhub.user.service.PasswordMismatchException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -46,6 +49,30 @@ class GlobalExceptionHandlerTest {
 
         assertThat(problem.getStatus()).isEqualTo(400);
         assertThat(problem.getDetail()).isEqualTo("firstName ne doit pas être vide");
+    }
+
+    @Test
+    void desMotsDePasseDifferentsDonnent400() {
+        ProblemDetail problem = handler.handlePasswordMismatch(new PasswordMismatchException());
+
+        assertThat(problem.getStatus()).isEqualTo(400);
+    }
+
+    @Test
+    void unEmailDejaUtiliseDonne409() {
+        ProblemDetail problem = handler.handleEmailAlreadyUsed(new EmailDejaUtiliseException("awa@gmail.com"));
+
+        assertThat(problem.getStatus()).isEqualTo(409);
+        assertThat(problem.getDetail()).isEqualTo("cet email est déjà utilisé");
+    }
+
+    @Test
+    void keycloakIndisponibleDonne503SansDetailTechnique() {
+        ProblemDetail problem = handler.handleKeycloak(
+                new ErreurAdminApiKeycloakException("Keycloak a répondu 500 pendant : création de l'utilisateur"));
+
+        assertThat(problem.getStatus()).isEqualTo(503);
+        assertThat(problem.getDetail()).doesNotContain("500");
     }
 
     private static DataIntegrityViolationException violationOf(String constraint) {

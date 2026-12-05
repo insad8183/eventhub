@@ -91,6 +91,15 @@ services:
       KC_HEALTH_ENABLED: "true"
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
+    # Keycloak met 2 à 4 minutes à démarrer en mode dev : ce test indique quand il est vraiment prêt
+    # ("docker compose ps" affiche healthy). L'image n'a pas curl : on interroge /health/ready
+    # (port de management 9000) avec une connexion TCP en bash.
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && timeout 2 cat <&3 | grep -q '\"status\": \"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
 
   # ---------------------------------------------------------------- Bases de donnees (une par service)
   users-db:

@@ -1,5 +1,6 @@
 package com.eventhub.user.service.dto;
 
+import com.eventhub.user.domain.UtilisateurRole;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -70,6 +71,27 @@ class UserRequestDtoTest {
         assertThat(invalidFields(request("alice@gmail.com", "secret@123"))).contains("password");
     }
 
+    @Test
+    void unTelephoneVideDevientNullEtLaRequeteResteValide() {
+        UserRequestDto dto = new UserRequestDto("Alice", "Martin", "alice@gmail.com", "", "Secret@123", "Secret@123", null);
+
+        assertThat(dto.phone()).isNull();
+        assertThat(validator.validate(dto)).isEmpty();
+    }
+
+    @Test
+    void lesEspacesAutourDuPrenomEtDuNomSontRetires() {
+        UserRequestDto dto = new UserRequestDto("  Alice ", " Martin  ", "alice@gmail.com", null, "Secret@123", "Secret@123", null);
+
+        assertThat(dto.firstName()).isEqualTo("Alice");
+        assertThat(dto.lastName()).isEqualTo("Martin");
+    }
+
+    @Test
+    void sansRoleChoisiLUtilisateurEstUnParticipant() {
+        assertThat(request("alice@gmail.com", "Secret@123").utilisateurRole()).isEqualTo(UtilisateurRole.USER);
+    }
+
     private static Set<String> invalidFields(UserRequestDto dto) {
         Set<ConstraintViolation<UserRequestDto>> violations = validator.validate(dto);
         return violations.stream()
@@ -78,6 +100,6 @@ class UserRequestDtoTest {
     }
 
     private static UserRequestDto request(String email, String password) {
-        return new UserRequestDto("Alice", "Martin", email, "771234567", password, password);
+        return new UserRequestDto("Alice", "Martin", email, "771234567", password, password, null);
     }
 }

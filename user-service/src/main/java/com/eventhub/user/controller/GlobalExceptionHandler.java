@@ -1,6 +1,13 @@
 package com.eventhub.user.controller;
 
 import com.eventhub.user.domain.InvalidUserDataException;
+import com.eventhub.user.service.EmailDejaUtiliseException;
+import com.eventhub.user.service.ErreurAdminApiKeycloakException;
+import com.eventhub.user.service.IdentifiantsInvalidesException;
+import com.eventhub.user.service.MotDePasseRefuseException;
+import com.eventhub.user.service.ProfilIntrouvableException;
+import com.eventhub.user.service.PasswordMismatchException;
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -16,6 +23,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * Les erreurs de validation des DTO (@Valid -> 400) utilisent déjà ce format grâce à
  * spring.mvc.problemdetails.enabled=true dans application.yml.
  */
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -23,6 +31,47 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidUserDataException.class)
     ProblemDetail handleInvalidUserData(InvalidUserDataException ex) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    /** password et confirmPassword différents (vérifié dans UserService) : 400. */
+    @ExceptionHandler(PasswordMismatchException.class)
+    ProblemDetail handlePasswordMismatch(PasswordMismatchException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    /** Mot de passe refusé par la politique de mots de passe du realm Keycloak : 400. */
+    @ExceptionHandler(MotDePasseRefuseException.class)
+    ProblemDetail handleMotDePasseRefuse(MotDePasseRefuseException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    /** Connexion refusée par Keycloak (email ou mot de passe incorrect) : 401. */
+    @ExceptionHandler(IdentifiantsInvalidesException.class)
+    ProblemDetail handleIdentifiantsInvalides(IdentifiantsInvalidesException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    /** Compte Keycloak valide mais sans profil dans notre base : 403. */
+    @ExceptionHandler(ProfilIntrouvableException.class)
+    ProblemDetail handleProfilIntrouvable(ProfilIntrouvableException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
+    /** Email déjà pris, détecté par existsByEmail ou par Keycloak (409 à la création du compte). */
+    @ExceptionHandler(EmailDejaUtiliseException.class)
+    ProblemDetail handleEmailAlreadyUsed(EmailDejaUtiliseException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    /**
+     * Keycloak est injoignable ou répond mal : 503 Service Unavailable (le client peut réessayer plus tard).
+     * Le détail technique va dans les logs, pas dans la réponse : inutile de révéler notre infrastructure.
+     */
+    @ExceptionHandler(ErreurAdminApiKeycloakException.class)
+    ProblemDetail handleKeycloak(ErreurAdminApiKeycloakException ex) {
+        log.error("Erreur lors d'un appel à Keycloak", ex);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE,
+                "le service d'authentification est momentanément indisponible, réessayez plus tard");
     }
 
     /**

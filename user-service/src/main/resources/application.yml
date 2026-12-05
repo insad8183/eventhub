@@ -42,6 +42,41 @@ spring:
         jwt:
           issuer-uri: http://localhost:8180/realms/eventhub
 
+  # Délais des clients HTTP (RestClient) : si Keycloak ne répond pas, on échoue vite
+  # au lieu de bloquer la requête de l'utilisateur indéfiniment
+  http:
+    clients:
+      connect-timeout: 3s
+      # 15 s et non 5 s : Keycloak "à froid" (juste après son démarrage, ou après quelques minutes
+      # sans requête) a été mesuré jusqu'à ~10 s sur la première requête, contre 0,1-0,3 s ensuite.
+      # Avec 5 s, ces premières requêtes échouaient alors que Keycloak les traitait quand même.
+      read-timeout: 15s
+
+# Accès à Keycloak (lu par ApplicationProperties).
+# Client "user-service-admin" du realm : compte de service (client_credentials)
+# avec les droits manage-users / view-users / query-users.
+keycloak:
+  # Valeurs communes, réutilisées ci-dessous avec ${...} pour construire les URL
+  server-url: http://localhost:8180
+  realm: eventhub
+  # Endpoint qui délivre les tokens
+  kcurl: ${keycloak.server-url}/realms/${keycloak.realm}/protocol/openid-connect/token
+  # Endpoint qui ferme une session (avec son refresh token)
+  logout-url: ${keycloak.server-url}/realms/${keycloak.realm}/protocol/openid-connect/logout
+  # API d'administration : utilisateurs (création, suppression, rôles d'un utilisateur)
+  create-user: ${keycloak.server-url}/admin/realms/${keycloak.realm}/users
+  # API d'administration : rôles du realm (USER, ORGANIZER, ADMIN)
+  roles-url: ${keycloak.server-url}/admin/realms/${keycloak.realm}/roles
+  client-id: user-service-admin
+  # Secret de DEV (déjà visible dans infra/keycloak/realm-eventhub.json) ;
+  # en production, fournir la variable d'environnement KEYCLOAK_ADMIN_CLIENT_SECRET
+  client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:user-service-admin-dev-secret}
+  # Client utilisé pour CONNECTER les utilisateurs (email + mot de passe -> tokens).
+  # Différent du client admin : il n'a aucun droit d'administration.
+  login-client-id: eventhub-gateway
+  # Secret de DEV (visible dans le realm) ; en production : variable KEYCLOAK_LOGIN_CLIENT_SECRET
+  login-client-secret: ${KEYCLOAK_LOGIN_CLIENT_SECRET:eventhub-gateway-dev-secret}
+
 management:
   endpoints:
     web:
